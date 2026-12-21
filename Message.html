@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Birthday Message</title>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #fdf2f8;
+      padding: 5.5rem 1rem 2rem;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    /* Navigation Bar */
+    .navbar {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+      padding: 1rem;
+      background: #fff;
+      width: 100%;
+      position: fixed;
+      top: 0;
+      left: 0;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      z-index: 10;
+    }
+    .navbar a {
+      text-decoration: none;
+      color: #831843;
+      font-weight: 600;
+    }
+    .navbar a:hover {
+      color: #f472b6;
+    }
+
+    /* Lined Paper Sheet */
+    .paper {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      min-height: 450px;
+      background-color: #fffdf7;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 31px,
+        #bae6fd 31px,
+        #bae6fd 32px
+      );
+      background-position: 0 48px;
+      padding: 52px 2rem 2.5rem 4.25rem;
+      border-radius: 4px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+      font-family: 'Caveat', cursive;
+      font-size: 1.55rem;
+      line-height: 32px;
+      color: #334155;
+    }
+
+    /* Vertical red margin line */
+    .paper::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 3.25rem;
+      width: 2px;
+      background-color: #fda4af;
+    }
+
+    .paper h2 {
+      font-size: 2rem;
+      line-height: 32px;
+      color: #831843;
+      margin-bottom: 32px;
+    }
+
+    .paper p {
+      margin-bottom: 32px;
+    }
+
+    .signature {
+      text-align: right;
+      margin-top: 32px;
+    }
+
+    /* Floating Music Toggle Button */
+    #music-btn {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: #fff;
+      border: 1px solid #f9a8d4;
+      border-radius: 50%;
+      width: 42px;
+      height: 42px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      z-index: 100;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Continues happy birthday.mp3 seamlessly -->
+  <audio id="bg-music" loop>
+    <source src="happy birthday.mp3" type="audio/mpeg">
+  </audio>
+  <button id="music-btn" title="Play/Pause Music">🔇</button>
+
+  <nav class="navbar">
+    <a href="index.html" id="back-to-cake">← Back to Birthday Cake</a>
+    <a href="Message.html">Message</a>
+  </nav>
+
+  <main class="paper">
+    <h2>Happy Birthday, Ange!</h2>
+    <p>
+      I made this days before your birthday, pero I still finished it late dahil sa coding, huhu. Sorryyy! Pero anywayss. Woahh! 20 na yan s'yaa! I can't believe that' we've grown old and we're still friends pa rin. I really really reaaally thank you so much for being there for me. I may be stubborn at times, but still, you look out, and worry for me to keep me safe. I cant thank you enough for all the things you do. I really cherish you with all my heart, Ange. We may be different in so many things, but I think that's what make us us. You're one of the people around me that I never want to lose. You're one of the people that makes me me. I really miss the days where it's just casual for us to just meet in person. I will never ever forget the days we thought was normal until destiny brought us apart. I will also never forget our bond even though we're far apart. This letter might not sum up all the things I want to say, but these are all from my heart.
+      I hope life ahead brings you plenty of reasons to celebrate! Stay strong and continue being who you are, Ange. I love you so so so much!
+    </p>
+    <p class="signature">
+      — Your Mareng Alyssa
+    </p>
+  </main>
+
+  <script>
+    const music = document.getElementById('bg-music');
+    const btn = document.getElementById('music-btn');
+    const backLink = document.getElementById('back-to-cake');
+
+    // Resume from exact second left off on Happy Birthday.html
+    const savedTime = parseFloat(localStorage.getItem('bdaySongTime'));
+    const wasPlaying = localStorage.getItem('bdaySongPlaying') === 'true';
+
+    if (!isNaN(savedTime)) {
+      music.currentTime = savedTime;
+    }
+
+    function updateBtn() {
+      btn.textContent = music.paused ? '🔇' : '🎵';
+    }
+
+    if (wasPlaying) {
+      music.play().then(updateBtn).catch(() => {
+        updateBtn();
+        const resume = () => {
+          music.play().then(updateBtn).catch(() => {});
+          document.removeEventListener('click', resume);
+          document.removeEventListener('touchstart', resume);
+        };
+        document.addEventListener('click', resume);
+        document.addEventListener('touchstart', resume);
+      });
+    } else {
+      updateBtn();
+    }
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (music.paused) {
+        music.play().then(updateBtn).catch(() => {});
+      } else {
+        music.pause();
+        updateBtn();
+      }
+    });
+
+    // Save song progress when going back to the cake page
+    backLink.addEventListener('click', () => {
+      localStorage.setItem('bdaySongTime', music.currentTime);
+      localStorage.setItem('bdaySongPlaying', !music.paused);
+    });
+  </script>
+
+</body>
+</html>
